@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>NetLift</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1D9E75;--gd:#0F6E56;--gl:#E1F5EE;--gm:#9FE1CB;--am:#EF9F27;--al:#FAEEDA;--rd:#E24B4A;--rl:#FCEBEB;--bl:#E6F1FB;--tx:#1a1a18;--t2:#5a5a55;--t3:#9a9a94;--br:rgba(0,0,0,0.09);--br2:rgba(0,0,0,0.15);--bg:#f7f6f2;--sf:#ffffff;--s2:#f2f1ed;--r:14px;--rs:10px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.5;min-height:100vh;overflow-x:hidden}
+
+/* ---- DESKTOP LAYOUT ---- */
+.app{display:flex;min-height:100vh}
+.sidebar{width:228px;background:var(--sf);border-right:1px solid var(--br);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto}
+.main{margin-left:228px;flex:1;padding:32px;min-height:100vh;padding-bottom:48px}
+.bottom-nav{display:none}
+
+/* ---- MOBILE LAYOUT ---- */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding:16px;padding-bottom:90px}
+  .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-top:1px solid var(--br);z-index:200;padding:8px 0 max(8px,env(safe-area-inset-bottom));justify-content:space-around}
+  .bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;border-radius:10px;min-width:54px;transition:all .15s}
+  .bn-item.active .bn-icon{background:var(--gl)}
+  .bn-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .bn-label{font-size:10px;color:var(--t3);font-weight:500}
+  .bn-item.active .bn-label{color:var(--gd)}
+  .bn-badge{position:absolute;top:-2px;right:-2px;background:var(--rd);color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:10px;min-width:14px;text-align:center}
+  .bn-wrap{position:relative}
+  .topbar{flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:20px}
+  .tb-acts{width:100%;justify-content:flex-end}
+  .pt{font-size:20px}
+  .mg5{grid-template-columns:repeat(2,1fr)!important;gap:10px}
+  .mg5 .mc:last-child{grid-column:span 2}
+  .g2{grid-template-columns:1fr!important}
+  .g4{grid-template-columns:1fr 1fr!important;gap:10px}
+  .card{padding:16px}
+  .mv{font-size:22px}
+  .bid-price-big{font-size:19px}
+  .fr{grid-template-columns:1fr!important}
+  .stepper{overflow-x:auto;padding-bottom:4px}
+  .stepper .sline{min-width:16px}
+  .stepper .sl{font-size:11px;white-space:nowrap}
+  .pg{grid-template-columns:1fr!important}
+  .bacc,.bask{padding:12px 10px;font-size:14px}
+  .confirm-wrap{padding:28px 16px}
+  .confirm-wrap .cdet{max-width:100%}
+  .g2-inner{max-width:100%!important}
+  .toast{border-radius:var(--rs);padding:10px 12px}
+  .cbt-full{max-width:100%!important}
+}
+
+/* ---- SIDEBAR ---- */
+.sb-logo{padding:24px 20px 18px;border-bottom:1px solid var(--br)}
+.lt{font-size:22px;font-weight:600;letter-spacing:-0.5px}.lt span{color:var(--g)}
+.ls{font-size:11px;color:var(--t3);margin-top:2px;font-family:'DM Mono',monospace}
+.sb-nav{padding:14px 10px;flex:1}
+.ns{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--t3);text-transform:uppercase;padding:0 8px;margin-bottom:6px;margin-top:14px}
+.ns:first-child{margin-top:0}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--rs);cursor:pointer;color:var(--t2);font-size:13px;transition:all .15s;margin-bottom:2px}
+.ni:hover{background:var(--s2);color:var(--tx)}
+.ni.active{background:var(--gl);color:var(--gd);font-weight:500}
+.nb{margin-left:auto;background:var(--rd);color:#fff;font-size:10px;font-weight:600;padding:2px 6px;border-radius:20px}
+.nb.g{background:var(--g)}
+.sb-bot{padding:14px 10px;border-top:1px solid var(--br)}
+.ua{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--gl);color:var(--gd);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+
+/* ---- MOBILE TOPBAR ---- */
+.mob-topbar{display:none}
+@media(max-width:768px){
+  .mob-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .mob-logo{font-size:22px;font-weight:600;letter-spacing:-0.5px;color:var(--tx)}
+  .mob-logo span{color:var(--g)}
+  .topbar{display:none}
+}
+
+/* ---- SHARED COMPONENTS ---- */
+.screen{display:none}
+.screen.active{display:block;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.pt{font-size:22px;font-weight:600;letter-spacing:-0.3px}
+.ps{font-size:13px;color:var(--t3);margin-top:2px}
+.tb-acts{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:var(--rs);font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .15s;font-family:'DM Sans',sans-serif}
+.bp{background:var(--g);color:#fff}.bp:hover{background:var(--gd)}
+.bg2{background:transparent;color:var(--t2);border:1px solid var(--br2)}.bg2:hover{background:var(--s2)}
+.card{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:20px}
+.ct{font-size:14px;font-weight:600;margin-bottom:14px}
+.mg5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.mc{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:16px}
+.ml{font-size:11px;color:var(--t3);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.mv{font-size:26px;font-weight:600;letter-spacing:-0.5px}
+.ms{font-size:11px;color:var(--t3);margin-top:2px}
+.mv.w{color:#BA7517}.mv.d{color:var(--rd)}.mv.g{color:var(--gd)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;display:inline-block}
+.bok{background:#EAF3DE;color:#3B6D11}.bw{background:var(--al);color:#854F0B}.br2c{background:var(--rl);color:#A32D2D}.bbl{background:var(--bl);color:#185FA5}.bt{background:var(--gl);color:var(--gd)}
+.hr{display:flex;justify-content:space-between;font-size:12px;color:var(--t2);margin-bottom:3px}
+.hbg{background:var(--s2);border-radius:4px;height:6px;margin-bottom:8px}
+.hbf{height:6px;border-radius:4px}
+.lr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--br)}
+.lr:last-child{border-bottom:none}
+.ri{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cbr{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cbl{font-size:12px;color:var(--t2);width:88px;flex-shrink:0}
+.cbb{flex:1;background:var(--s2);border-radius:4px;height:8px}
+.cbf{height:8px;border-radius:4px}
+.cbv{font-size:12px;color:var(--t2);min-width:60px;text-align:right;font-family:'DM Mono',monospace}
+.toast{background:var(--gl);border:1px solid var(--gm);border-radius:var(--rs);padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.ti{width:24px;height:24px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tt{font-size:13px;color:#085041}
+.adv{background:var(--gl);border-radius:var(--rs);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+.ad{width:22px;height:22px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.at{font-size:13px;color:#085041;line-height:1.6}
+.stepper{display:flex;align-items:center;margin-bottom:24px}
+.si{display:flex;align-items:center;gap:7px;flex:1}
+.sc{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.sl{font-size:12px;font-weight:500}
+.sline{flex:1;height:1px;background:var(--br2);margin:0 5px}
+.sd .sc{background:var(--g);color:#fff}.sd .sl{color:var(--gd)}
+.sa .sc{background:var(--tx);color:var(--sf)}.sa .sl{color:var(--tx)}
+.st .sc{background:var(--s2);color:var(--t3);border:1px solid var(--br2)}.st .sl{color:var(--t3)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.pc{border:1px solid var(--br2);border-radius:var(--r);padding:15px;cursor:pointer;transition:all .15s}
+.pc.sel{border:2px solid var(--g);background:var(--gl)}
+.ptt{font-size:14px;font-weight:600;margin-bottom:4px}
+.pd{font-size:12px;color:var(--t2);line-height:1.5}
+.pp{font-size:13px;font-weight:600;margin-top:8px}
+.bc{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.bc.best{border:2px solid var(--g)}
+.bh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bcn{font-size:15px;font-weight:600}
+.bid-price-big{font-size:22px;font-weight:600;letter-spacing:-0.5px}
+.btgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.bd{font-size:13px;color:var(--t2);padding:5px 0;border-bottom:1px solid var(--br);display:flex;justify-content:space-between}
+.bd:last-of-type{border-bottom:none}
+.bacts{display:flex;gap:8px;margin-top:12px}
+.bacc{flex:1;background:var(--g);color:#fff;border:none;border-radius:var(--rs);padding:12px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.bacc:hover{background:var(--gd)}
+.bask{background:transparent;border:1px solid var(--br2);border-radius:var(--rs);padding:12px 14px;font-size:14px;color:var(--t2);cursor:pointer;font-family:'DM Sans',sans-serif}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--t2);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1px solid var(--br2);border-radius:var(--rs);font-size:14px;font-family:'DM Sans',sans-serif;background:var(--sf);color:var(--tx);outline:none;transition:border-color .15s;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g)}
+.field textarea{height:80px;resize:vertical}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.eb{background:var(--s2);border-radius:var(--rs);padding:14px;margin-bottom:14px}
+.el{font-size:11px;color:var(--t3);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.ev{font-size:22px;font-weight:600;letter-spacing:-0.5px}
+.en{font-size:12px;color:var(--t3);margin-top:3px}
+.uz{border:1.5px dashed var(--br2);border-radius:var(--r);padding:24px;text-align:center;cursor:pointer;margin-bottom:14px}
+.uth{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.utm{width:70px;height:70px;border-radius:var(--rs);background:var(--bl);border:1px solid var(--br);display:flex;align-items:center;justify-content:center;font-size:11px;color:#185FA5;font-weight:500}
+.ai{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--br)}
+.ai:last-child{border-bottom:none}
+.an{width:28px;height:28px;border-radius:50%;background:var(--al);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#854F0B;flex-shrink:0;margin-top:1px}
+.ati{font-size:14px;font-weight:600;margin-bottom:3px}
+.adc{font-size:13px;color:var(--t2);line-height:1.5;margin-bottom:4px}
+.ar{font-size:11px;color:var(--t3);font-style:italic}
+.row-firm{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--br);cursor:pointer}
+.row-firm:last-child{border-bottom:none}
+.fav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.cbox{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--br2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.cbox.ck{background:var(--g);border-color:var(--g)}
+.cc{width:64px;height:64px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.cttl{font-size:20px;font-weight:600;text-align:center;margin-bottom:8px}
+.csub{font-size:14px;color:var(--t2);text-align:center;margin-bottom:20px;line-height:1.6}
+.cdet{background:var(--s2);border-radius:var(--rs);padding:14px;margin:0 auto 20px}
+.dr{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid var(--br)}
+.dr:last-child{border-bottom:none}
+.dlb{color:var(--t2)}.dvl{font-weight:500}
+.spin{width:44px;height:44px;border:3px solid var(--br2);border-top:3px solid var(--g);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 16px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.snd{text-align:center;padding:40px 20px}
+.sdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rm{display:grid;grid-template-columns:1fr 1fr 1fr;padding-top:14px;border-top:1px solid var(--br);margin-top:14px}
+@media(max-width:768px){.rm{grid-template-columns:1fr 1fr;gap:10px}}
+.chip{font-size:11px;border-radius:20px;padding:3px 10px;display:inline-block;font-weight:500}
+.cht{background:var(--gl);color:var(--gd)}.cha{background:var(--al);color:#854F0B}
+.doc-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--br)}
+.doc-row:last-child{border-bottom:none}
+.di{width:34px;height:34px;border-radius:9px;background:var(--bl);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--br2);border-radius:10px}
+.sect-lbl{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--t3);text-transform:uppercase;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- DESKTOP SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo"><div class="lt">Net<span>Lift</span></div><div class="ls">Heis · Drift · Kontroll</div></div>
+  <nav class="sb-nav">
+    <div class="ns">Oversikt</div>
+    <div class="ni active" onclick="go('dashboard')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="2" width="5" height="5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="9" width="5" height="5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5" height="5" rx="1.5" stroke="currentColor" stroke-width="1.3"/></svg>Dashboard</div>
+    <div class="ni" onclick="go('heiser')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="3" y="1" width="10" height="14" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M8 11v2M6 5h4M6 7.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Mine heiser</div>
+    <div class="ns">Jobber</div>
+    <div class="ni" onclick="go('step1')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Nytt anbud</div>
+    <div class="ni" onclick="go('tilbud')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h8M2 12h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Aktive anbud<span class="nb g">2</span></div>
+    <div class="ns">Kontroll</div>
+    <div class="ni" onclick="go('rapport')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="1" width="12" height="14" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 6h6M5 9h6M5 12h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Kontrollrapporter<span class="nb">2</span></div>
+    <div class="ni" onclick="go('historikk')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Historikk</div>
+  </nav>
+  <div class="sb-bot"><div class="ua"><div class="av">SA</div><div><div style="font-size:13px;font-weight:500">Sameiet Bestum</div><div style="font-size:11px;color:var(--t3)">Forvalter</div></div></div></div>
+</aside>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bn-item active" id="bn-dashboard" onclick="go('dashboard')">
+    <div class="bn-wrap"><div class="bn-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="2" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="11" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="11" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.4"/></svg></div></div>
+    <span class="bn-label">Oversikt</span>
+  </div>
+  <div class="bn-item" id="bn-heiser" onclick="go('heiser')">
+    <div class="bn-wrap"><div class="bn-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="4" y="1" width="12" height="18" rx="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M10 14v2M7.5 6h5M7.5 9h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div></div>
+    <span class="bn-label">Heiser</span>
+  </div>
+  <div class="bn-item" id="bn-step1" onclick="go('step1')">
+    <div class="bn-wrap"><div class="bn-icon" style="background:var(--g);border-radius:50%"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+    <span class="bn-label">Anbud</span>
+  </div>
+  <div class="bn-item" id="bn-rapport" onclick="go('rapport')">
+    <div class="bn-wrap"><div class="bn-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="1" width="14" height="18" rx="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 7h7M6.5 11h7M6.5 15h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div><span class="bn-badge">2</span></div>
+    <span class="bn-label">Rapport</span>
+  </div>
+  <div class="bn-item" id="bn-historikk" onclick="go('historikk')">
+    <div class="bn-wrap"><div class="bn-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.4"/><path d="M10 6v4.5l3 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div></div>
+    <span class="bn-label">Historikk</span>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- MOBILE TOPBAR (shown on all screens on mobile) -->
+<div class="mob-topbar">
+  <div class="mob-logo">Net<span>Lift</span></div>
+  <div class="av">SA</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="s-dashboard" class="screen active">
+  <div class="topbar"><div><div class="pt">Dashboard</div><div class="ps">Siste 12 mnd · 4 heiser · 2 bygg</div></div><div class="tb-acts"><button class="btn bp" onclick="go('step1')"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Nytt anbud</button></div></div>
+  <div class="toast"><div class="ti"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l3 3 4-4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tt"><strong>Wirebytte Heis B bekreftet.</strong> Otis Norge starter innen 5 virkedager. Spart 3 700 kr.</div></div>
+  <div class="mg5">
+    <div class="mc"><div class="ml">Heiser</div><div class="mv">4</div><div class="ms">2 bygg</div></div>
+    <div class="mc"><div class="ml">Aktive anbud</div><div class="mv g">2</div><div class="ms">3 tilbud</div></div>
+    <div class="mc"><div class="ml">Driftsstopp</div><div class="mv w">7</div><div class="ms">i år</div></div>
+    <div class="mc"><div class="ml">Ute av drift</div><div class="mv w">31t</div><div class="ms">akkumulert</div></div>
+    <div class="mc"><div class="ml">Neste kontroll</div><div class="mv" style="font-size:17px">Mar 26</div><div class="ms">Periodisk</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:32px;height:32px;border-radius:9px;background:var(--gl);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1.5" y="1.5" width="12" height="12" rx="2" stroke="#0F6E56" stroke-width="1.3"/><path d="M3.5 7.5h8M3.5 10h5" stroke="#0F6E56" stroke-width="1.2" stroke-linecap="round"/></svg></div><div><div style="font-size:14px;font-weight:600">Serviceavtaler</div><div style="font-size:11px;color:var(--t3)">Planlagte kostnader</div></div></div>
+      <div style="font-size:26px;font-weight:600;color:#0F6E56;letter-spacing:-0.5px;margin-bottom:12px">84 400 kr</div>
+      <div class="cbr"><div class="cbl">Heis A – Bg1</div><div class="cbb"><div class="cbf" style="width:60%;background:#1D9E75"></div></div><div class="cbv">24 000 kr</div></div>
+      <div class="cbr"><div class="cbl">Heis B – Bg1</div><div class="cbb"><div class="cbf" style="width:68%;background:#1D9E75"></div></div><div class="cbv">26 400 kr</div></div>
+      <div class="cbr"><div class="cbl">Heis A – Bg2</div><div class="cbb"><div class="cbf" style="width:45%;background:#5DCAA5"></div></div><div class="cbv">18 000 kr</div></div>
+      <div class="cbr"><div class="cbl">Heis B – Bg2</div><div class="cbb"><div class="cbf" style="width:40%;background:#5DCAA5"></div></div><div class="cbv">16 000 kr</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:32px;height:32px;border-radius:9px;background:var(--rl);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="6" stroke="#A32D2D" stroke-width="1.3"/><path d="M7.5 4.5v3.5" stroke="#A32D2D" stroke-width="1.3" stroke-linecap="round"/><circle cx="7.5" cy="10.5" r=".7" fill="#A32D2D"/></svg></div><div><div style="font-size:14px;font-weight:600">Stopp og utrykning</div><div style="font-size:11px;color:var(--t3)">Uplanlagte kostnader</div></div></div>
+      <div style="font-size:26px;font-weight:600;color:#A32D2D;letter-spacing:-0.5px;margin-bottom:12px">38 700 kr</div>
+      <div class="cbr"><div class="cbl">Heis A – Bg1</div><div class="cbb"><div class="cbf" style="width:15%;background:#E24B4A"></div></div><div class="cbv">3 200 kr</div></div>
+      <div class="cbr"><div class="cbl">Heis B – Bg1</div><div class="cbb"><div class="cbf" style="width:80%;background:#E24B4A"></div></div><div class="cbv">21 900 kr</div></div>
+      <div class="cbr"><div class="cbl">Heis A – Bg2</div><div class="cbb"><div class="cbf" style="width:30%;background:#F09595"></div></div><div class="cbv">7 400 kr</div></div>
+      <div class="cbr"><div class="cbl">Heis B – Bg2</div><div class="cbb"><div class="cbf" style="width:25%;background:#F09595"></div></div><div class="cbv">6 200 kr</div></div>
+      <div style="font-size:11px;color:var(--t3);margin-top:10px;padding-top:10px;border-top:1px solid var(--br)">Heis B – Bg1 er årsak til 57% av stoppkostnadene</div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">Aktive anbud</div>
+      <div class="lr" onclick="go('tilbud')" style="cursor:pointer"><div class="ri" style="background:var(--gl)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="#0F6E56" stroke-width="1.2"/><path d="M7 4.5v3.5" stroke="#0F6E56" stroke-width="1.2" stroke-linecap="round"/></svg></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Wirebytte, Heis B</div><div style="font-size:11px;color:var(--t3)">Bekreftet · Otis</div></div><span class="badge bok">Bekreftet</span></div>
+      <div class="lr" onclick="go('tilbud')" style="cursor:pointer"><div class="ri" style="background:var(--bl)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2.5" y="1.5" width="9" height="11" rx="1.5" stroke="#185FA5" stroke-width="1.2"/></svg></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Dørjustering, Heis A</div><div style="font-size:11px;color:var(--t3)">Normal · 2 tilbud</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:600">4 800 kr</div></div></div>
+      <div class="lr" onclick="go('tilbud')" style="cursor:pointer"><div class="ri" style="background:var(--gl)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1.5 3.5h11M1.5 7h7M1.5 10.5h5" stroke="#0F6E56" stroke-width="1.2" stroke-linecap="round"/></svg></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Periodisk kontroll</div><div style="font-size:11px;color:var(--t3)">Planlagt · 1 tilbud</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:600">6 200 kr</div></div></div>
+      <button class="btn bg2" style="width:100%;margin-top:12px;justify-content:center;border-style:dashed" onclick="go('step1')">+ Legg ut nytt anbud</button>
+    </div>
+    <div class="card"><div class="ct">Siste driftsstopp</div>
+      <div class="lr"><div class="sdot" style="background:var(--rd);width:8px;height:8px;border-radius:50%;flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Heis B – Bygg 1</div><div style="font-size:11px;color:var(--t3)">14. apr · Wireproblemer</div></div><div style="font-size:12px;font-weight:600;margin-right:8px">18t 30m</div><span class="badge br2c">Lang</span></div>
+      <div class="lr"><div class="sdot" style="background:var(--am);width:8px;height:8px;border-radius:50%;flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Heis B – Bygg 1</div><div style="font-size:11px;color:var(--t3)">2. feb · Dørfeil</div></div><div style="font-size:12px;font-weight:600;margin-right:8px">4t 15m</div><span class="badge bw">Middels</span></div>
+      <div class="lr"><div class="sdot" style="background:var(--am);width:8px;height:8px;border-radius:50%;flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Heis A – Bygg 2</div><div style="font-size:11px;color:var(--t3)">19. jan · Styringsfeil</div></div><div style="font-size:12px;font-weight:600;margin-right:8px">3t 45m</div><span class="badge bw">Middels</span></div>
+      <div class="lr"><div class="sdot" style="background:#639922;width:8px;height:8px;border-radius:50%;flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Heis A – Bygg 1</div><div style="font-size:11px;color:var(--t3)">5. nov · Nødstopp</div></div><div style="font-size:12px;font-weight:600;margin-right:8px">1t 20m</div><span class="badge bok">Kort</span></div>
+    </div>
+  </div>
+  <div class="sect-lbl">Heis-helse</div>
+  <div class="g4" style="margin-bottom:0">
+    <div class="card" onclick="go('heiser')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:13px;font-weight:600">Heis A – Bg1</div><span class="badge bok">God</span></div><div class="hr"><span>Mekanikk</span><span>92%</span></div><div class="hbg"><div class="hbf" style="width:92%;background:#1D9E75"></div></div><div class="hr"><span>Elektronikk</span><span>85%</span></div><div class="hbg"><div class="hbf" style="width:85%;background:#1D9E75"></div></div><div class="hr"><span>Dør</span><span>78%</span></div><div class="hbg"><div class="hbf" style="width:78%;background:#639922"></div></div><span class="chip cht" style="margin-top:6px">~18 mnd</span></div>
+    <div class="card" onclick="go('heiser')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:13px;font-weight:600">Heis B – Bg1</div><span class="badge bw">Under rep.</span></div><div class="hr"><span>Mekanikk</span><span>71%</span></div><div class="hbg"><div class="hbf" style="width:71%;background:var(--am)"></div></div><div class="hr"><span>Elektronikk</span><span>65%</span></div><div class="hbg"><div class="hbf" style="width:65%;background:var(--am)"></div></div><div class="hr"><span>Wirer</span><span>48%</span></div><div class="hbg"><div class="hbf" style="width:48%;background:var(--rd)"></div></div><span class="chip cha" style="margin-top:6px">Bytte starter</span></div>
+    <div class="card" onclick="go('heiser')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:13px;font-weight:600">Heis A – Bg2</div><span class="badge bok">God</span></div><div class="hr"><span>Mekanikk</span><span>88%</span></div><div class="hbg"><div class="hbf" style="width:88%;background:#1D9E75"></div></div><div class="hr"><span>Elektronikk</span><span>80%</span></div><div class="hbg"><div class="hbf" style="width:80%;background:#1D9E75"></div></div><div class="hr"><span>Dør</span><span>82%</span></div><div class="hbg"><div class="hbf" style="width:82%;background:#1D9E75"></div></div><span class="chip cht" style="margin-top:6px">~24 mnd</span></div>
+    <div class="card" onclick="go('heiser')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:13px;font-weight:600">Heis B – Bg2</div><span class="badge bok">God</span></div><div class="hr"><span>Mekanikk</span><span>76%</span></div><div class="hbg"><div class="hbf" style="width:76%;background:#639922"></div></div><div class="hr"><span>Elektronikk</span><span>72%</span></div><div class="hbg"><div class="hbf" style="width:72%;background:#639922"></div></div><div class="hr"><span>Dør</span><span>84%</span></div><div class="hbg"><div class="hbf" style="width:84%;background:#1D9E75"></div></div><span class="chip cht" style="margin-top:6px">~12 mnd</span></div>
+  </div>
+</div>
+
+<!-- HEISER -->
+<div id="s-heiser" class="screen">
+  <div class="topbar"><div><div class="pt">Mine heiser</div><div class="ps">4 heiser · 2 bygg</div></div><button class="btn bp" style="font-size:13px;padding:9px 14px">+ Ny heis</button></div>
+  <div class="g2">
+    <div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><div><div style="font-size:16px;font-weight:600">Heis A — Bygg 1</div><div style="font-size:12px;color:var(--t3)">Personheis · 2008</div></div><span class="badge bok">God helse</span></div><div class="hr"><span>Mekanikk</span><span>92%</span></div><div class="hbg"><div class="hbf" style="width:92%;background:#1D9E75"></div></div><div class="hr"><span>Elektronikk</span><span>85%</span></div><div class="hbg"><div class="hbf" style="width:85%;background:#1D9E75"></div></div><div class="hr"><span>Dør og sikkerhet</span><span>78%</span></div><div class="hbg"><div class="hbf" style="width:78%;background:#639922"></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--br)"><div><div style="font-size:11px;color:var(--t3)">Stopp i år</div><div style="font-size:20px;font-weight:600">1</div></div><div><div style="font-size:11px;color:var(--t3)">Turer totalt</div><div style="font-size:20px;font-weight:600">148k</div></div><div><div style="font-size:11px;color:var(--t3)">Kontroll</div><div style="font-size:15px;font-weight:600">Mar 26</div></div></div><button class="btn bg2" style="width:100%;margin-top:14px;justify-content:center" onclick="go('step1')">Legg ut anbud</button></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><div><div style="font-size:16px;font-weight:600">Heis B — Bygg 1</div><div style="font-size:12px;color:var(--t3)">Personheis · 1994</div></div><span class="badge bw">Under rep.</span></div><div class="hr"><span>Mekanikk</span><span>71%</span></div><div class="hbg"><div class="hbf" style="width:71%;background:var(--am)"></div></div><div class="hr"><span>Elektronikk</span><span>65%</span></div><div class="hbg"><div class="hbf" style="width:65%;background:var(--am)"></div></div><div class="hr"><span>Wirer (under bytte)</span><span>48%</span></div><div class="hbg"><div class="hbf" style="width:48%;background:var(--rd)"></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--br)"><div><div style="font-size:11px;color:var(--t3)">Stopp i år</div><div style="font-size:20px;font-weight:600;color:#A32D2D">5</div></div><div><div style="font-size:11px;color:var(--t3)">Turer totalt</div><div style="font-size:20px;font-weight:600">312k</div></div><div><div style="font-size:11px;color:var(--t3)">Kontroll</div><div style="font-size:15px;font-weight:600">Mar 26</div></div></div><button class="btn bp" style="width:100%;margin-top:14px;justify-content:center" onclick="go('rapport')">Se kontrollrapport</button></div>
+  </div>
+</div>
+
+<!-- STEP 1 -->
+<div id="s-step1" class="screen">
+  <div class="topbar"><div><div class="pt">Nytt anbud</div><div class="ps">Steg 1 av 4</div></div></div>
+  <div class="stepper"><div class="si sa"><div class="sc">1</div><div class="sl">Detaljer</div></div><div class="sline"></div><div class="si st"><div class="sc">2</div><div class="sl">Bilder</div></div><div class="sline"></div><div class="si st"><div class="sc">3</div><div class="sl">Tilbud</div></div><div class="sline"></div><div class="si st"><div class="sc">4</div><div class="sl">Bekreft</div></div></div>
+  <div class="card">
+    <div class="ct">Beskriv jobben</div>
+    <div class="fr"><div class="field"><label>Heis</label><select><option>Heis B — Bygg 1</option><option>Heis A — Bygg 1</option><option>Heis A — Bygg 2</option></select></div><div class="field"><label>Jobbtype</label><select id="jt" onchange="upd()"><option>Wirebytte</option><option>Dørjustering</option><option>Styringsenhet</option><option>Periodisk kontroll</option><option>Annet</option></select></div></div>
+    <div class="field"><label>Beskrivelse</label><textarea placeholder="Beskriv hva som er feil eller skal gjøres..."></textarea></div>
+    <div class="eb"><div class="el">Prisestimat</div><div class="ev" id="ev">18 000 – 28 000 kr</div><div class="en" id="en">Basert på 34 jobber i Rogaland siste 18 mnd</div></div>
+    <div class="adv"><div class="ad"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#fff" stroke-width="1.2"/><path d="M6 3.5v3.5M6 8v.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="at" id="ea">Wirer på heiser eldre enn 20 år bør byttes samlet — billigere enn stykkevis.</div></div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn bp" style="width:100%" onclick="go('step2')">Gå videre →</button></div>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div id="s-step2" class="screen">
+  <div class="topbar"><div><div class="pt">Nytt anbud</div><div class="ps">Steg 2 av 4</div></div></div>
+  <div class="stepper"><div class="si sd"><div class="sc">✓</div><div class="sl">Detaljer</div></div><div class="sline"></div><div class="si sa"><div class="sc">2</div><div class="sl">Bilder</div></div><div class="sline"></div><div class="si st"><div class="sc">3</div><div class="sl">Tilbud</div></div><div class="sline"></div><div class="si st"><div class="sc">4</div><div class="sl">Bekreft</div></div></div>
+  <div class="card">
+    <div class="ct">Bilder og oppstartsprioritet</div>
+    <div class="uz" onclick="addT()"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" style="display:block;margin:0 auto"><rect x="2" y="4" width="24" height="20" rx="3" stroke="var(--t3)" stroke-width="1.5"/><path d="M2 18l7-7 5 5 4-4 8 8" stroke="var(--t3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div style="font-size:13px;color:var(--t2);margin-top:8px">Klikk for å laste opp bilder</div><div style="font-size:11px;color:var(--t3);margin-top:3px">JPG, PNG — opptil 10 bilder</div></div>
+    <div class="uth" id="thumbs"><div class="utm">Bilde 1</div><div class="utm">Bilde 2</div></div>
+    <div style="font-size:12px;font-weight:600;letter-spacing:.07em;color:var(--t3);text-transform:uppercase;margin-bottom:10px">Oppstartsprioritet</div>
+    <div class="pg"><div class="pc" id="pn" onclick="selP('n')"><div class="ptt">Normal</div><div class="pd">Innen 3–5 virkedager</div><div class="pp" style="color:var(--gd)">Inkludert</div></div><div class="pc sel" id="pf" onclick="selP('f')"><div class="ptt">Ekspressoppstart</div><div class="pd">Innen 48 timer</div><div class="pp" style="color:#854F0B">+ 2 000 – 3 500 kr</div></div></div>
+    <div class="adv"><div class="ad"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#fff" stroke-width="1.2"/><path d="M6 3.5v3.5M6 8v.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="at">Heis B har hatt 3 stopp siste 6 mnd. Ekspressoppstart kan lønne seg — ca. 4 200 kr per stoppkostnad.</div></div>
+    <div style="display:flex;gap:10px"><button class="btn bg2" style="flex:1" onclick="go('step1')">← Tilbake</button><button class="btn bp" style="flex:2" onclick="go('tilbud')">Send ut anbud →</button></div>
+  </div>
+</div>
+
+<!-- TILBUD -->
+<div id="s-tilbud" class="screen">
+  <div class="topbar"><div><div class="pt">Wirebytte — Heis B</div><div class="ps">3 tilbud mottatt · Anbud åpent</div></div></div>
+  <div class="adv"><div class="ad"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#fff" stroke-width="1.2"/><path d="M6 3.5v3.5M6 8v.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="at">Markedspris 18–28 000 kr. Otis er best på pris, Schindler raskest på oppstart.</div></div>
+  <div class="bc best"><div class="bh"><div class="bcn">Otis Norge AS</div><div class="bid-price-big">22 400 kr</div></div><div class="btgs"><span class="badge bok">Beste pris</span><span class="badge bt">4,8 ★ · 62 jobber</span></div><div class="bd"><span>Deler og materiell</span><span style="font-family:'DM Mono',monospace">14 200 kr</span></div><div class="bd"><span>Arbeid (est. 8t)</span><span style="font-family:'DM Mono',monospace">6 400 kr</span></div><div class="bd"><span>Reise / utrykning</span><span style="font-family:'DM Mono',monospace">1 800 kr</span></div><div class="bacts"><button class="bacc" onclick="go('bekreft')">Aksepter tilbud</button><button class="bask">Spør firma</button></div></div>
+  <div class="bc"><div class="bh"><div class="bcn">Schindler Norge</div><div class="bid-price-big">24 900 kr</div></div><div class="btgs"><span class="badge bw">Raskest oppstart</span><span class="badge bt">4,6 ★ · 41 jobber</span></div><div class="bacts"><button class="bacc" onclick="go('bekreft')">Aksepter tilbud</button><button class="bask">Spør firma</button></div></div>
+  <div class="bc"><div class="bh"><div class="bcn">Lokal Heisservice AS</div><div class="bid-price-big">26 100 kr</div></div><div class="btgs"><span class="badge bt">4,3 ★ · 18 jobber</span></div><div class="bacts"><button class="bacc" onclick="go('bekreft')">Aksepter tilbud</button><button class="bask">Spør firma</button></div></div>
+</div>
+
+<!-- BEKREFT -->
+<div id="s-bekreft" class="screen">
+  <div class="topbar"><div><div class="pt">Jobb bekreftet</div></div></div>
+  <div class="card confirm-wrap" style="text-align:center;padding:36px 24px"><div class="cc"><svg width="30" height="30" viewBox="0 0 28 28" fill="none"><path d="M6 14l6 6 10-10" stroke="#1D9E75" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="cttl">Jobb bekreftet</div><div class="csub">Otis Norge AS vil kontakte deg for oppstart innen 5 virkedager.</div><div class="cdet"><div class="dr"><span class="dlb">Firma</span><span class="dvl">Otis Norge AS</span></div><div class="dr"><span class="dlb">Jobb</span><span class="dvl">Wirebytte, Heis B</span></div><div class="dr"><span class="dlb">Fast pris</span><span class="dvl">22 400 kr</span></div><div class="dr"><span class="dlb">Oppstart</span><span class="dvl">Innen 5 virkedager</span></div><div class="dr"><span class="dlb">Spart</span><span class="dvl" style="color:var(--gd)">– 3 700 kr</span></div></div><button class="btn bp" style="width:100%;justify-content:center" onclick="go('dashboard')">Tilbake til dashboard</button></div>
+</div>
+
+<!-- RAPPORT -->
+<div id="s-rapport" class="screen">
+  <div class="topbar"><div><div class="pt">Kontrollrapporter</div><div class="ps">2 avvik ikke lukket</div></div><button class="btn bp" style="font-size:13px;padding:9px 14px" onclick="go('rsend')">Send på anbud</button></div>
+  <div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px"><div><div style="font-size:16px;font-weight:600">Rapport etter ombygging</div><div style="font-size:12px;color:var(--t3);margin-top:3px">Heiskontrollen AS · 27.04.2026</div></div><span class="badge bw">2 avvik</span></div><div class="rm"><div><div style="font-size:11px;color:var(--t3)">Heistype</div><div style="font-size:13px;font-weight:500;margin-top:2px">Personheis</div></div><div><div style="font-size:11px;color:var(--t3)">Dato</div><div style="font-size:13px;font-weight:500;margin-top:2px">27.04.2026</div></div><div><div style="font-size:11px;color:var(--t3)">Standard</div><div style="font-size:13px;font-weight:500;margin-top:2px">NS 3808:2017</div></div></div></div>
+  <div class="adv"><div class="ad"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#fff" stroke-width="1.2"/><path d="M6 3.5v3.5M6 8v.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="at">Begge avvik sendes som én pakke. Ett firma påtar seg ansvar for hele rapporten.</div></div>
+  <div class="card" style="margin-bottom:16px"><div class="ct">Registrerte avvik</div><div class="ai"><div class="an">1</div><div style="flex:1"><div class="ati">Buffer og motvekt</div><div class="adc">Kunne ikke verifiseres mot dokumentasjonen. Ny måling kreves.</div><div class="ar">Ref: NS 3808:2017</div></div><span class="badge bw">Dok.avvik</span></div><div class="ai"><div class="an">2</div><div style="flex:1"><div class="ati">Brannalarmtilkobling</div><div class="adc">Signal til brannalarmsentral ikke dokumentert tilkoblet.</div><div class="ar">Ref: TEK17 § 11-14 (7)</div></div><span class="badge br2c">Sikkerhetsavvik</span></div></div>
+  <button class="btn bp" style="width:100%;justify-content:center" onclick="go('rsend')"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M12 7L2 2l2.5 5L2 12l10-5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Send rapport på anbud</button>
+</div>
+
+<!-- RAPPORT SEND -->
+<div id="s-rsend" class="screen">
+  <div class="topbar"><div><div class="pt">Send på anbud</div><div class="ps">Kontrollrapport 27.04.2026</div></div></div>
+  <div class="stepper"><div class="si sa" id="rs1"><div class="sc">1</div><div class="sl">Innhold</div></div><div class="sline"></div><div class="si st" id="rs2"><div class="sc">2</div><div class="sl">Firmaer</div></div><div class="sline"></div><div class="si st" id="rs3"><div class="sc">3</div><div class="sl">Frist</div></div><div class="sline"></div><div class="si st" id="rs4"><div class="sc">4</div><div class="sl">Sendt</div></div></div>
+  <div id="rv1">
+    <div class="card" style="margin-bottom:14px"><div class="ct">Dette sendes til firmaene</div><div class="ai"><div class="an">1</div><div style="flex:1"><div class="ati">Buffer og motvekt</div><div class="ar">NS 3808:2017</div></div><span class="badge bw">Dok.avvik</span></div><div class="ai"><div class="an">2</div><div style="flex:1"><div class="ati">Brannalarmtilkobling</div><div class="ar">TEK17 § 11-14 (7)</div></div><span class="badge br2c">Sikkerhetsavvik</span></div><div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--br)"><div style="display:flex;align-items:center;gap:10px;background:var(--s2);border-radius:var(--rs);padding:10px 12px"><div class="di"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1.5" y=".5" width="10" height="12" rx="1.5" stroke="#185FA5" stroke-width="1.2"/><path d="M3.5 4.5h6M3.5 7h6M3.5 9.5h4" stroke="#185FA5" stroke-width="1.2" stroke-linecap="round"/></svg></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Kontrollrapport.pdf</div><div style="font-size:11px;color:var(--t3)">Legges ved automatisk</div></div><span class="badge bt">Vedlagt</span></div></div></div>
+    <div class="adv"><div class="ad"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#fff" stroke-width="1.2"/><path d="M6 3.5v3.5M6 8v.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="at">Firmaene må bekrefte begge avvik. De kan ikke by på bare ett punkt.</div></div>
+    <button class="btn bp" style="width:100%;justify-content:center" onclick="rss(2)">Velg firmaer →</button>
+  </div>
+  <div id="rv2" style="display:none">
+    <div class="card" style="margin-bottom:14px"><div class="ct">Velg firmaer</div><div id="flist"></div></div>
+    <div class="adv"><div class="ad"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#fff" stroke-width="1.2"/><path d="M6 3.5v3.5M6 8v.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="at">Send til minst 3 firmaer for god konkurranse.</div></div>
+    <div style="display:flex;gap:10px"><button class="btn bg2" style="flex:1" onclick="rss(1)">← Tilbake</button><button class="btn bp" style="flex:2" onclick="rss(3)">Neste →</button></div>
+  </div>
+  <div id="rv3" style="display:none">
+    <div class="card" style="margin-bottom:14px"><div class="ct">Frist og melding</div><div class="field"><label>Svarfrist</label><select><option>5 virkedager (anbefalt)</option><option>3 virkedager</option><option>7 virkedager</option></select></div><div class="field"><label>Ønsket oppstart</label><select><option>Normal — innen 2 uker</option><option>Ekspressoppstart — innen 48t</option><option>Fleksibel</option></select></div><div class="field"><label>Melding (valgfritt)</label><textarea placeholder="F.eks: brannalarm-avviket haster mest..."></textarea></div></div>
+    <div class="adv"><div class="ad"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#fff" stroke-width="1.2"/><path d="M6 3.5v3.5M6 8v.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="at">Sikkerhetsavvik bør lukkes raskt. Vurder ekspressoppstart.</div></div>
+    <div style="display:flex;gap:10px"><button class="btn bg2" style="flex:1" onclick="rss(2)">← Tilbake</button><button class="btn bp" style="flex:2" onclick="rsnd()">Send anbud →</button></div>
+  </div>
+  <div id="rv-snd" style="display:none"><div class="card"><div class="snd"><div class="spin"></div><div style="font-size:15px;font-weight:600;margin-bottom:6px">Sender anbud...</div><div style="font-size:13px;color:var(--t2)" id="rstxt">Pakker kontrollrapport og avviksliste</div></div></div></div>
+  <div id="rv4" style="display:none">
+    <div class="card confirm-wrap" style="text-align:center;padding:32px 20px"><div class="cc"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M6 14l6 6 10-10" stroke="#1D9E75" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="cttl">Anbud sendt</div><div class="csub">3 firmaer har 5 virkedager på å svare. Du varsles når tilbud kommer inn.</div><div class="cdet cbt-full"><div class="dr"><span class="dlb">Heis</span><span class="dvl">Heis A – Bygg 1</span></div><div class="dr"><span class="dlb">Avvik</span><span class="dvl">2 stk</span></div><div class="dr"><span class="dlb">Sendt til</span><span class="dvl">3 firmaer</span></div><div class="dr"><span class="dlb">Svarfrist</span><span class="dvl">5 virkedager</span></div></div><div id="sf-list" style="margin-bottom:20px;text-align:left"></div><button class="btn bp" style="width:100%;justify-content:center" onclick="go('dashboard')">Tilbake til dashboard</button></div>
+  </div>
+</div>
+
+<!-- HISTORIKK -->
+<div id="s-historikk" class="screen">
+  <div class="topbar"><div><div class="pt">Historikk</div><div class="ps">Alle fullførte jobber</div></div></div>
+  <div class="card"><div class="ct">Siste 12 måneder</div>
+    <div class="lr"><div style="width:8px;height:8px;border-radius:50%;background:var(--g);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Wirebytte — Heis B, Bygg 1</div><div style="font-size:11px;color:var(--t3)">Otis Norge · Apr 2025</div></div><div style="font-size:13px;font-weight:600;font-family:'DM Mono',monospace">22 400 kr</div></div>
+    <div class="lr"><div style="width:8px;height:8px;border-radius:50%;background:var(--g);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Dørjustering — Heis A, Bygg 2</div><div style="font-size:11px;color:var(--t3)">Schindler · Feb 2025</div></div><div style="font-size:13px;font-weight:600;font-family:'DM Mono',monospace">5 200 kr</div></div>
+    <div class="lr"><div style="width:8px;height:8px;border-radius:50%;background:var(--g);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Nødstopp-utrykning — Heis A, Bygg 1</div><div style="font-size:11px;color:var(--t3)">Lokal Heisservice · Nov 2024</div></div><div style="font-size:13px;font-weight:600;font-family:'DM Mono',monospace">3 200 kr</div></div>
+    <div class="lr"><div style="width:8px;height:8px;border-radius:50%;background:var(--g);flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Styringsfeil — Heis A, Bygg 2</div><div style="font-size:11px;color:var(--t3)">Otis Norge · Jan 2025</div></div><div style="font-size:13px;font-weight:600;font-family:'DM Mono',monospace">7 400 kr</div></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+const allS=['dashboard','heiser','step1','step2','tilbud','bekreft','rapport','rsend','historikk'];
+const niMap={'dashboard':0,'heiser':1,'step1':2,'step2':2,'tilbud':3,'rapport':4,'rsend':4,'historikk':5};
+const desktopNis=document.querySelectorAll('.ni');
+const bnMap={'dashboard':'bn-dashboard','heiser':'bn-heiser','step1':'bn-step1','step2':'bn-step1','tilbud':'bn-step1','bekreft':'bn-step1','rapport':'bn-rapport','rsend':'bn-rapport','historikk':'bn-historikk'};
+
+function go(id){
+  allS.forEach(s=>{const e=document.getElementById('s-'+s);if(e)e.classList.remove('active')});
+  const t=document.getElementById('s-'+id);if(t)t.classList.add('active');
+  desktopNis.forEach(n=>n.classList.remove('active'));
+  const idx=niMap[id];if(idx!==undefined&&desktopNis[idx])desktopNis[idx].classList.add('active');
+  document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
+  const bnId=bnMap[id];if(bnId){const bn=document.getElementById(bnId);if(bn)bn.classList.add('active');}
+  window.scrollTo(0,0);
+}
+
+const ests={'Wirebytte':{v:'18 000 – 28 000 kr',n:'34 jobber i Rogaland siste 18 mnd',a:'Wirer eldre enn 20 år bør byttes samlet — billigere enn stykkevis.'},'Dørjustering':{v:'3 500 – 6 500 kr',n:'89 dørjobber i Rogaland siste 12 mnd',a:'Dørproblemer er vanligste årsak til driftsstopp.'},'Styringsenhet':{v:'12 000 – 22 000 kr',n:'21 styringsenheter i Rogaland',a:'Anbefaler full diagnostikk før aksept.'},'Periodisk kontroll':{v:'4 000 – 7 500 kr',n:'110 kontroller i Rogaland siste 24 mnd',a:'Lovpålagt hvert 2. år. NetLift sender påminnelse automatisk.'},'Annet':{v:'Tilbud avgjør',n:'Legg til god beskrivelse for nøyaktig estimat',a:'Jo mer detaljert, desto mer nøyaktige tilbud.'}};
+function upd(){const jt=document.getElementById('jt').value;const e=ests[jt];if(e){document.getElementById('ev').textContent=e.v;document.getElementById('en').textContent=e.n;document.getElementById('ea').textContent=e.a;}}
+function selP(p){document.getElementById('pn').classList.toggle('sel',p==='n');document.getElementById('pf').classList.toggle('sel',p==='f');}
+let tn=3;
+function addT(){if(tn>6)return;const t=document.getElementById('thumbs');const d=document.createElement('div');d.className='utm';d.textContent='Bilde '+tn++;t.appendChild(d);}
+
+const firms=[
+  {n:'Otis Norge AS',r:'4,8 ★',j:'62 jobber',bg:'#E1F5EE',c:'#085041',i:'ON',ck:true},
+  {n:'Schindler Norge',r:'4,6 ★',j:'41 jobber',bg:'#E6F1FB',c:'#185FA5',i:'SN',ck:true},
+  {n:'Lokal Heisservice AS',r:'4,3 ★',j:'18 jobber',bg:'#FAEEDA',c:'#854F0B',i:'LH',ck:true},
+  {n:'Kone Service AS',r:'4,5 ★',j:'35 jobber',bg:'#EEEDFE',c:'#3C3489',i:'KS',ck:false},
+  {n:'ThyssenKrupp Heis',r:'4,4 ★',j:'27 jobber',bg:'#F1EFE8',c:'#5F5E5A',i:'TK',ck:false},
+];
+function svgck(){return '<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2 5.5l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+function buildFL(){
+  const fl=document.getElementById('flist');if(fl.children.length>0)return;
+  firms.forEach((f,i)=>{
+    const row=document.createElement('div');row.className='row-firm';
+    row.innerHTML=`<div class="cbox${f.ck?' ck':''}" id="cb${i}">${f.ck?svgck():''}</div><div class="fav" style="background:${f.bg};color:${f.c}">${f.i}</div><div style="flex:1"><div style="font-size:14px;font-weight:500">${f.n}</div><div style="font-size:12px;color:var(--t3)">${f.r} · ${f.j}</div></div>`;
+    row.onclick=()=>{f.ck=!f.ck;const cb=document.getElementById('cb'+i);cb.className='cbox'+(f.ck?' ck':'');cb.innerHTML=f.ck?svgck():'';};
+    fl.appendChild(row);
+  });
+}
+function rss(n){
+  ['rv1','rv2','rv3','rv-snd','rv4'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
+  const vm={1:'rv1',2:'rv2',3:'rv3',4:'rv4'};if(vm[n])document.getElementById(vm[n]).style.display='block';
+  if(n===2)buildFL();
+  [1,2,3,4].forEach(i=>{const s=document.getElementById('rs'+i);if(!s)return;s.className='si '+(i<n?'sd':i===n?'sa':'st');s.querySelector('.sc').textContent=i<n?'✓':i;});
+  window.scrollTo(0,0);
+}
+function rsnd(){
+  ['rv1','rv2','rv3','rv4'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
+  document.getElementById('rv-snd').style.display='block';
+  const msgs=['Pakker kontrollrapport og avviksliste','Verifiserer firmaer i din region','Sender til valgte firmaer...'];
+  let idx=0;const iv=setInterval(()=>{idx++;if(idx<msgs.length)document.getElementById('rstxt').textContent=msgs[idx];},900);
+  setTimeout(()=>{
+    clearInterval(iv);document.getElementById('rv-snd').style.display='none';document.getElementById('rv4').style.display='block';
+    [1,2,3,4].forEach(i=>{const s=document.getElementById('rs'+i);if(s){s.className='si sd';s.querySelector('.sc').textContent='✓';}});
+    const sf=document.getElementById('sf-list');
+    firms.filter(f=>f.ck).forEach(f=>{const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--br)';r.innerHTML=`<div style="width:30px;height:30px;border-radius:50%;background:${f.bg};color:${f.c};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0">${f.i}</div><div style="flex:1;font-size:14px;font-weight:500">${f.n}</div><span class="badge bt">Sendt</span>`;sf.appendChild(r);});
+    window.scrollTo(0,0);
+  },2800);
+}
+</script>
+</body>
+</html>
